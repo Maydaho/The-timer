@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Private user account profile and independent FTO/3x3 settings document.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this profile.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Private user email address.",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name from Google account.",
+          "maxLength": 80
+        },
+        "cuberName": {
+          "type": "string",
+          "description": "Optional custom greeting name shown in OctaTimer.",
+          "maxLength": 40
+        },
+        "activeEvent": {
+          "type": "string",
+          "enum": ["3x3", "fto"],
+          "description": "Most recently selected puzzle event."
+        },
+        "cubeSettings": {
+          "type": "object",
+          "description": "Independent settings maps keyed by fto and 3x3."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "displayName",
+        "cuberName",
+        "activeEvent",
+        "cubeSettings",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Solve": {
+      "title": "Solve",
+      "description": "Individual timed solve belonging to a specific user and puzzle event.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this solve.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "description": "Document ID matching the solve ID.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "event": {
+          "type": "string",
+          "enum": ["3x3", "fto"],
+          "description": "Puzzle event for this solve."
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Session identifier within the event.",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "rawMs": {
+          "type": "number",
+          "description": "Raw solve time in milliseconds before penalties (10..86400000)."
+        },
+        "penalty": {
+          "type": "string",
+          "enum": ["ok", "+2", "dnf"],
+          "description": "WCA penalty applied to the solve."
+        },
+        "scramble": {
+          "type": "string",
+          "description": "Scramble sequence used for this solve.",
+          "maxLength": 600
+        },
+        "timestamp": {
+          "type": "number",
+          "description": "Unix epoch milliseconds when the solve occurred."
+        },
+        "comment": {
+          "type": "string",
+          "description": "Optional note attached to the solve.",
+          "maxLength": 280
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the document was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the document was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "event",
+        "sessionId",
+        "rawMs",
+        "penalty",
+        "scramble",
+        "timestamp",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user account profile containing PII (email) and independent cube settings."
+    },
+    "/users/{userId}/solves/{solveId}": {
+      "schema": {
+        "$ref": "#/entities/Solve"
+      },
+      "description": "User-owned solve history subcollection supporting live sync and batched imports."
+    }
+  }
+}

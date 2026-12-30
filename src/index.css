@@ -1,0 +1,742 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --ot-bg: #16090e;
+  --ot-surface: #210e15;
+  --ot-surface-muted: #2d141e;
+  --ot-border: #44202e;
+  --ot-text: #f8efe8;
+  --ot-text-muted: #c7aeb5;
+  --ot-text-subtle: #a98b93;
+  --ot-accent: #e0a96d;
+  --ot-accent-hover: #ebb983;
+  --ot-accent-fg: #1b0b08;
+  --ot-accent-soft: color-mix(in srgb, var(--ot-accent) 16%, transparent);
+  --ot-ready: #5dd39e;
+  --ot-hold: #f2b866;
+  --ot-danger: #f27878;
+
+  /* Live Studio customization tokens */
+  --ot-ui-font: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --ot-timer-font: "Oxanium", ui-sans-serif, system-ui, sans-serif;
+  --ot-radius: 10px;
+  --ot-radius-sm: 8px;
+  --ot-glow-opacity: 0.22;
+  --ot-panel-opacity: 0.74;
+  --ot-surface-panel: color-mix(
+    in srgb,
+    var(--ot-surface) calc(var(--ot-panel-opacity) * 100%),
+    transparent
+  );
+  --ot-surface-muted-panel: color-mix(
+    in srgb,
+    var(--ot-surface-muted) calc(var(--ot-panel-opacity) * 100%),
+    transparent
+  );
+}
+
+html,
+body {
+  background-color: var(--ot-bg);
+  color: var(--ot-text);
+  font-family: var(--ot-ui-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.dark body {
+  letter-spacing: 0.005em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ot-accent);
+  outline-offset: 2px;
+}
+
+/* Signature OctaTimer surfaces driven by user Surface Style & live translucency */
+.ot-panel {
+  background-color: var(--ot-surface-panel);
+  border-radius: var(--ot-radius);
+  border: 1px solid color-mix(in srgb, var(--ot-border) 88%, transparent);
+  transition: background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+[data-surface="elevated"] .ot-panel {
+  border-color: color-mix(in srgb, var(--ot-border) 68%, transparent);
+  box-shadow:
+    0 14px 36px -18px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 color-mix(in srgb, var(--ot-text) 8%, transparent);
+}
+
+[data-surface="borderless"] .ot-panel {
+  border-color: transparent;
+  background-color: color-mix(
+    in srgb,
+    var(--ot-surface) calc(var(--ot-panel-opacity) * 92%),
+    transparent
+  );
+}
+
+/* PlayStation 5–inspired volumetric corner ambient light driven by user theme colors */
+.ot-canvas-backdrop {
+  position: relative;
+  background-color: var(--ot-bg);
+}
+
+.ot-ps5-light {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    /* Primary concentrated corner source (top-left) */
+    radial-gradient(
+      920px 680px at -4% -6%,
+      color-mix(in srgb, var(--ot-accent) calc(var(--ot-glow-opacity) * 145% + 10%), transparent) 0%,
+      color-mix(in srgb, var(--ot-accent) calc(var(--ot-glow-opacity) * 70% + 4%), transparent) 28%,
+      transparent 68%
+    ),
+    /* Broad diagonal atmospheric wash sweeping behind the cube */
+    radial-gradient(
+      1180px 840px at 14% 12%,
+      color-mix(in srgb, var(--ot-ready) calc(var(--ot-glow-opacity) * 42%), transparent) 0%,
+      color-mix(in srgb, var(--ot-accent) calc(var(--ot-glow-opacity) * 32%), transparent) 38%,
+      transparent 72%
+    ),
+    /* Deep subtle counter-corner warmth */
+    radial-gradient(
+      960px 720px at 105% 108%,
+      color-mix(in srgb, var(--ot-surface-muted) 68%, transparent) 0%,
+      transparent 65%
+    );
+  transition: background 320ms ease, opacity 280ms ease, transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.ot-canvas-backdrop[data-motif="clean"] .ot-ps5-light {
+  opacity: 0.35;
+}
+
+.ot-canvas-backdrop[data-motif="weave"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--ot-text) 4.2%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--ot-text) 4.2%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
+  mask-image: radial-gradient(ellipse 85% 75% at 22% 18%, black 10%, transparent 80%);
+}
+
+/* Shared backdrop layer for the 10 new space & atmospheric designs */
+.ot-canvas-backdrop[data-motif="deep-space"]::before,
+.ot-canvas-backdrop[data-motif="nebula"]::before,
+.ot-canvas-backdrop[data-motif="starfield"]::before,
+.ot-canvas-backdrop[data-motif="orbital-grid"]::before,
+.ot-canvas-backdrop[data-motif="eclipse"]::before,
+.ot-canvas-backdrop[data-motif="aurora"]::before,
+.ot-canvas-backdrop[data-motif="constellation"]::before,
+.ot-canvas-backdrop[data-motif="topography"]::before,
+.ot-canvas-backdrop[data-motif="horizon"]::before,
+.ot-canvas-backdrop[data-motif="grain"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Calm the diagonal corner ray when a distinct background artwork is selected */
+.ot-canvas-backdrop[data-motif="deep-space"] .ot-ps5-ray,
+.ot-canvas-backdrop[data-motif="nebula"] .ot-ps5-ray,
+.ot-canvas-backdrop[data-motif="starfield"] .ot-ps5-ray,
+.ot-canvas-backdrop[data-motif="orbital-grid"] .ot-ps5-ray,
+.ot-canvas-backdrop[data-motif="eclipse"] .ot-ps5-ray,
+.ot-canvas-backdrop[data-motif="aurora"] .ot-ps5-ray,
+.ot-canvas-backdrop[data-motif="constellation"] .ot-ps5-ray,
+.ot-canvas-backdrop[data-motif="topography"] .ot-ps5-ray,
+.ot-canvas-backdrop[data-motif="horizon"] .ot-ps5-ray,
+.ot-canvas-backdrop[data-motif="grain"] .ot-ps5-ray {
+  opacity: 0.2 !important;
+}
+
+.ot-canvas-backdrop[data-motif="deep-space"]::before,
+.ot-motif-swatch[data-motif="deep-space"] {
+  background-color: var(--ot-bg);
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, color-mix(in srgb, var(--ot-text) 85%, transparent), transparent),
+    radial-gradient(1px 1px at 26% 62%, color-mix(in srgb, var(--ot-text) 70%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 41% 29%, color-mix(in srgb, var(--ot-text) 82%, transparent), transparent),
+    radial-gradient(1px 1px at 58% 74%, color-mix(in srgb, var(--ot-text) 65%, transparent), transparent),
+    radial-gradient(2px 2px at 73% 21%, color-mix(in srgb, var(--ot-accent) 90%, transparent), transparent),
+    radial-gradient(1px 1px at 84% 48%, color-mix(in srgb, var(--ot-text) 78%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 91% 83%, color-mix(in srgb, var(--ot-text) 72%, transparent), transparent),
+    radial-gradient(1px 1px at 34% 88%, color-mix(in srgb, var(--ot-ready) 65%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 66% 12%, color-mix(in srgb, var(--ot-text) 75%, transparent), transparent),
+    radial-gradient(ellipse 68% 54% at 74% 26%, color-mix(in srgb, var(--ot-accent) 20%, transparent), transparent 68%),
+    radial-gradient(ellipse 60% 48% at 18% 78%, color-mix(in srgb, var(--ot-ready) 16%, transparent), transparent 72%);
+}
+
+.ot-canvas-backdrop[data-motif="nebula"]::before,
+.ot-motif-swatch[data-motif="nebula"] {
+  background-color: var(--ot-bg);
+  background-image:
+    radial-gradient(ellipse 58% 36% at 24% 34%, color-mix(in srgb, var(--ot-accent) 34%, transparent), transparent 72%),
+    radial-gradient(ellipse 52% 38% at 76% 62%, color-mix(in srgb, var(--ot-ready) 26%, transparent), transparent 72%),
+    radial-gradient(ellipse 74% 28% at 50% 48%, color-mix(in srgb, var(--ot-hold) 18%, transparent), transparent 75%),
+    radial-gradient(1.5px 1.5px at 18% 22%, color-mix(in srgb, var(--ot-text) 70%, transparent), transparent),
+    radial-gradient(1px 1px at 64% 38%, color-mix(in srgb, var(--ot-text) 65%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 82% 24%, color-mix(in srgb, var(--ot-text) 68%, transparent), transparent),
+    linear-gradient(128deg, transparent 22%, color-mix(in srgb, var(--ot-accent) 12%, transparent) 46%, color-mix(in srgb, var(--ot-ready) 10%, transparent) 58%, transparent 80%);
+}
+
+.ot-canvas-backdrop[data-motif="nebula"]::before {
+  animation: ot-nebula-drift 28s ease-in-out infinite;
+}
+
+.ot-canvas-backdrop[data-motif="starfield"]::before,
+.ot-motif-swatch[data-motif="starfield"] {
+  background-color: var(--ot-bg);
+  background-image:
+    linear-gradient(142deg, transparent 22%, color-mix(in srgb, var(--ot-text) 7%, transparent) 46%, color-mix(in srgb, var(--ot-accent) 14%, transparent) 52%, color-mix(in srgb, var(--ot-text) 6%, transparent) 58%, transparent 80%),
+    radial-gradient(1px 1px at 8% 12%, color-mix(in srgb, var(--ot-text) 85%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 22% 26%, color-mix(in srgb, var(--ot-text) 90%, transparent), transparent),
+    radial-gradient(1px 1px at 31% 33%, color-mix(in srgb, var(--ot-text) 70%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 44% 42%, color-mix(in srgb, var(--ot-accent) 85%, transparent), transparent),
+    radial-gradient(1px 1px at 51% 49%, color-mix(in srgb, var(--ot-text) 85%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 59% 55%, color-mix(in srgb, var(--ot-text) 78%, transparent), transparent),
+    radial-gradient(2px 2px at 69% 64%, color-mix(in srgb, var(--ot-text) 92%, transparent), transparent),
+    radial-gradient(1px 1px at 78% 72%, color-mix(in srgb, var(--ot-text) 72%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 88% 81%, color-mix(in srgb, var(--ot-accent) 75%, transparent), transparent),
+    radial-gradient(1px 1px at 14% 72%, color-mix(in srgb, var(--ot-text) 55%, transparent), transparent),
+    radial-gradient(1px 1px at 82% 18%, color-mix(in srgb, var(--ot-text) 60%, transparent), transparent),
+    radial-gradient(1px 1px at 55% 22%, color-mix(in srgb, var(--ot-text) 50%, transparent), transparent),
+    radial-gradient(1px 1px at 38% 76%, color-mix(in srgb, var(--ot-text) 52%, transparent), transparent);
+}
+
+.ot-canvas-backdrop[data-motif="orbital-grid"]::before,
+.ot-motif-swatch[data-motif="orbital-grid"] {
+  background-color: var(--ot-bg);
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0,
+      transparent 78px,
+      color-mix(in srgb, var(--ot-text) 8%, transparent) 79px,
+      transparent 80px
+    ),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ot-accent) 16%, transparent) 0%, transparent 45%),
+    linear-gradient(to right, transparent calc(50% - 0.5px), color-mix(in srgb, var(--ot-text) 6%, transparent) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), color-mix(in srgb, var(--ot-text) 6%, transparent) 50%, transparent calc(50% + 0.5px));
+}
+
+.ot-motif-swatch[data-motif="orbital-grid"] {
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0,
+      transparent 9px,
+      color-mix(in srgb, var(--ot-text) 20%, transparent) 10px,
+      transparent 11px
+    ),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ot-accent) 26%, transparent) 0%, transparent 55%);
+}
+
+.ot-canvas-backdrop[data-motif="eclipse"]::before,
+.ot-motif-swatch[data-motif="eclipse"] {
+  background-color: var(--ot-bg);
+  background-image:
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--ot-bg) 96%, black) 0%, color-mix(in srgb, var(--ot-bg) 96%, black) 20%, transparent 21.5%),
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--ot-accent) 62%, transparent) 20.5%, color-mix(in srgb, var(--ot-accent) 28%, transparent) 24%, color-mix(in srgb, var(--ot-hold) 10%, transparent) 34%, transparent 58%),
+    radial-gradient(ellipse 68% 24% at 50% 48%, color-mix(in srgb, var(--ot-text) 10%, transparent), transparent 70%);
+}
+
+.ot-motif-swatch[data-motif="eclipse"] {
+  background-image:
+    radial-gradient(circle at 50% 50%, #050507 0%, #050507 26%, transparent 28%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--ot-accent) 75%, transparent) 26%, color-mix(in srgb, var(--ot-accent) 25%, transparent) 38%, transparent 72%);
+}
+
+.ot-canvas-backdrop[data-motif="aurora"]::before,
+.ot-motif-swatch[data-motif="aurora"] {
+  background-color: var(--ot-bg);
+  background-image:
+    linear-gradient(108deg, transparent 10%, color-mix(in srgb, var(--ot-ready) 24%, transparent) 30%, color-mix(in srgb, var(--ot-accent) 22%, transparent) 52%, transparent 72%),
+    linear-gradient(76deg, transparent 20%, color-mix(in srgb, var(--ot-accent) 18%, transparent) 44%, color-mix(in srgb, var(--ot-ready) 20%, transparent) 64%, transparent 86%),
+    radial-gradient(ellipse 90% 45% at 50% 8%, color-mix(in srgb, var(--ot-ready) 18%, transparent), transparent 72%);
+}
+
+.ot-canvas-backdrop[data-motif="aurora"]::before {
+  animation: ot-aurora-sway 22s ease-in-out infinite;
+}
+
+.ot-canvas-backdrop[data-motif="constellation"]::before,
+.ot-motif-swatch[data-motif="constellation"] {
+  background-color: var(--ot-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240'%3E%3Cg stroke='%23ffffff' stroke-opacity='0.14' stroke-width='0.8' fill='none'%3E%3Cpath d='M36 42 L108 68 L142 36 L204 78 L272 52 L322 92'/%3E%3Cpath d='M108 68 L128 148 L210 166 L272 52'/%3E%3Cpath d='M24 188 L128 148 M210 166 L296 198 L338 144'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.58'%3E%3Ccircle cx='36' cy='42' r='1.7'/%3E%3Ccircle cx='108' cy='68' r='2.2'/%3E%3Ccircle cx='142' cy='36' r='1.4'/%3E%3Ccircle cx='204' cy='78' r='1.9'/%3E%3Ccircle cx='272' cy='52' r='2.1'/%3E%3Ccircle cx='322' cy='92' r='1.5'/%3E%3Ccircle cx='128' cy='148' r='1.9'/%3E%3Ccircle cx='210' cy='166' r='2.2'/%3E%3Ccircle cx='24' cy='188' r='1.3'/%3E%3Ccircle cx='296' cy='198' r='1.7'/%3E%3Ccircle cx='338' cy='144' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 360px 240px;
+}
+
+.ot-motif-swatch[data-motif="constellation"] {
+  background-size: 140px 92px;
+}
+
+.ot-canvas-backdrop[data-motif="topography"]::before,
+.ot-motif-swatch[data-motif="topography"] {
+  background-color: var(--ot-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.11' stroke-width='1'%3E%3Cpath d='M-20 80 C60 40, 120 120, 200 72 C260 36, 300 84, 340 60'/%3E%3Cpath d='M-20 116 C56 76, 124 156, 204 108 C264 72, 304 120, 340 96'/%3E%3Cpath d='M-20 154 C52 114, 128 192, 208 144 C268 108, 308 156, 340 132'/%3E%3Cpath d='M-20 194 C48 156, 132 230, 212 184 C272 148, 312 194, 340 172'/%3E%3Cpath d='M-20 238 C46 202, 136 270, 216 226 C276 192, 314 236, 340 216'/%3E%3Cpath d='M-20 282 C52 248, 136 308, 222 268 C278 242, 314 278, 340 262'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 420px 420px;
+}
+
+.ot-motif-swatch[data-motif="topography"] {
+  background-size: 130px 130px;
+}
+
+.ot-canvas-backdrop[data-motif="horizon"]::before,
+.ot-motif-swatch[data-motif="horizon"] {
+  background-color: var(--ot-bg);
+  background-image:
+    radial-gradient(ellipse 140% 78% at 50% 132%, color-mix(in srgb, var(--ot-bg) 96%, black) 0%, color-mix(in srgb, var(--ot-bg) 96%, black) 58%, transparent 59%),
+    radial-gradient(ellipse 140% 78% at 50% 132%, color-mix(in srgb, var(--ot-accent) 60%, transparent) 58%, color-mix(in srgb, var(--ot-ready) 22%, transparent) 62%, transparent 74%),
+    radial-gradient(1px 1px at 22% 24%, color-mix(in srgb, var(--ot-text) 72%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 74% 18%, color-mix(in srgb, var(--ot-text) 80%, transparent), transparent),
+    radial-gradient(1px 1px at 48% 12%, color-mix(in srgb, var(--ot-text) 62%, transparent), transparent);
+}
+
+.ot-canvas-backdrop[data-motif="grain"]::before,
+.ot-motif-swatch[data-motif="grain"] {
+  background-color: var(--ot-bg);
+  background-image:
+    radial-gradient(ellipse 72% 62% at 50% 34%, color-mix(in srgb, var(--ot-accent) 16%, transparent), transparent 72%),
+    radial-gradient(color-mix(in srgb, var(--ot-text) 6%, transparent) 1px, transparent 0),
+    radial-gradient(color-mix(in srgb, var(--ot-text) 4%, transparent) 1px, transparent 0);
+  background-size: auto, 18px 18px, 13px 13px;
+  background-position: center, 0 0, 7px 9px;
+}
+
+.ot-motif-swatch[data-motif="facets"] {
+  background-color: var(--ot-bg);
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--ot-accent) 30%, transparent) 0%, transparent 55%),
+    linear-gradient(315deg, color-mix(in srgb, var(--ot-ready) 22%, transparent) 0%, transparent 50%);
+}
+
+.ot-motif-swatch[data-motif="halo"] {
+  background-color: var(--ot-bg);
+  background-image: radial-gradient(circle at 18% 16%, color-mix(in srgb, var(--ot-accent) 42%, transparent), transparent 68%);
+}
+
+.ot-motif-swatch[data-motif="weave"] {
+  background-color: var(--ot-bg);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--ot-text) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ot-text) 16%, transparent) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+.ot-motif-swatch[data-motif="clean"] {
+  background-color: var(--ot-bg);
+}
+
+html:not(.dark) .ot-canvas-backdrop[data-motif="constellation"]::before,
+html:not(.dark) .ot-motif-swatch[data-motif="constellation"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240'%3E%3Cg stroke='%23241418' stroke-opacity='0.18' stroke-width='0.9' fill='none'%3E%3Cpath d='M36 42 L108 68 L142 36 L204 78 L272 52 L322 92'/%3E%3Cpath d='M108 68 L128 148 L210 166 L272 52'/%3E%3Cpath d='M24 188 L128 148 M210 166 L296 198 L338 144'/%3E%3C/g%3E%3Cg fill='%23241418' fill-opacity='0.5'%3E%3Ccircle cx='36' cy='42' r='1.7'/%3E%3Ccircle cx='108' cy='68' r='2.2'/%3E%3Ccircle cx='142' cy='36' r='1.4'/%3E%3Ccircle cx='204' cy='78' r='1.9'/%3E%3Ccircle cx='272' cy='52' r='2.1'/%3E%3Ccircle cx='322' cy='92' r='1.5'/%3E%3Ccircle cx='128' cy='148' r='1.9'/%3E%3Ccircle cx='210' cy='166' r='2.2'/%3E%3Ccircle cx='24' cy='188' r='1.3'/%3E%3Ccircle cx='296' cy='198' r='1.7'/%3E%3Ccircle cx='338' cy='144' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+html:not(.dark) .ot-canvas-backdrop[data-motif="topography"]::before,
+html:not(.dark) .ot-motif-swatch[data-motif="topography"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%23241418' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M-20 80 C60 40, 120 120, 200 72 C260 36, 300 84, 340 60'/%3E%3Cpath d='M-20 116 C56 76, 124 156, 204 108 C264 72, 304 120, 340 96'/%3E%3Cpath d='M-20 154 C52 114, 128 192, 208 144 C268 108, 308 156, 340 132'/%3E%3Cpath d='M-20 194 C48 156, 132 230, 212 184 C272 148, 312 194, 340 172'/%3E%3Cpath d='M-20 238 C46 202, 136 270, 216 226 C276 192, 314 236, 340 216'/%3E%3Cpath d='M-20 282 C52 248, 136 308, 222 268 C278 242, 314 278, 340 262'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Soft PS5 volumetric corner beam sweep */
+.ot-ps5-ray {
+  position: fixed;
+  top: -18vh;
+  left: -12vw;
+  width: 78vw;
+  height: 78vh;
+  pointer-events: none;
+  z-index: 0;
+  background: conic-gradient(
+    from 118deg at 12% 12%,
+    transparent 0deg,
+    color-mix(in srgb, var(--ot-accent) calc(var(--ot-glow-opacity) * 58%), transparent) 14deg,
+    color-mix(in srgb, var(--ot-text) calc(var(--ot-glow-opacity) * 18%), transparent) 24deg,
+    color-mix(in srgb, var(--ot-accent) calc(var(--ot-glow-opacity) * 28%), transparent) 36deg,
+    transparent 56deg
+  );
+  filter: blur(36px);
+  opacity: 0.85;
+  transform-origin: 12% 12%;
+  animation: ot-ps5-breathe 18s ease-in-out infinite;
+}
+
+@keyframes ot-ps5-breathe {
+  0%, 100% {
+    opacity: 0.72;
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    opacity: 0.96;
+    transform: rotate(2.2deg) scale(1.04);
+  }
+}
+
+@keyframes ot-nebula-drift {
+  0%, 100% {
+    opacity: 0.9;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04) translate3d(-1%, 1%, 0);
+  }
+}
+
+@keyframes ot-aurora-sway {
+  0%, 100% {
+    opacity: 0.86;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(1.5%, -1%, 0) scale(1.03);
+  }
+}
+
+/* Slow luminous corner dust motes echoing PS5 ambient particles */
+@keyframes ot-mote-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate3d(10px, -12px, 0);
+    opacity: 0.62;
+  }
+}
+
+.ot-mote {
+  animation: ot-mote-float var(--mote-dur, 14s) ease-in-out infinite;
+  animation-delay: var(--mote-delay, 0s);
+}
+
+/* Subtle geometric breath on the signature centerpiece */
+@keyframes ot-facet-drift {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: rotate(2.5deg) scale(1.025);
+    opacity: 1;
+  }
+}
+
+.ot-facet-alive {
+  animation: ot-facet-drift 14s ease-in-out infinite;
+  transform-origin: center;
+}
+
+/* Clean scrollbars inside compact timer widgets */
+.ot-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ot-border) transparent;
+}
+.ot-thin-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.ot-thin-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--ot-border);
+  border-radius: 999px;
+}
+
+/* Custom sleek range sliders tuned to active accent */
+.ot-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ot-surface-muted);
+  border: 1px solid var(--ot-border);
+  cursor: pointer;
+}
+
+.ot-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  width: 16px;
+  border-radius: 999px;
+  background: var(--ot-accent);
+  border: 2px solid var(--ot-surface);
+  transition: transform 140ms ease;
+}
+
+.ot-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+
+.ot-slider::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 999px;
+  background: var(--ot-accent);
+  border: 2px solid var(--ot-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ot-ps5-ray,
+  .ot-mote,
+  .ot-facet-alive,
+  .ot-canvas-backdrop::before {
+    animation: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[data-reduced-motion="true"] .ot-ps5-ray,
+[data-reduced-motion="true"] .ot-mote,
+[data-reduced-motion="true"] .ot-facet-alive,
+[data-reduced-motion="true"].ot-canvas-backdrop::before,
+[data-reduced-motion="true"] .ot-canvas-backdrop::before {
+  animation: none !important;
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  transition-duration: 0.01ms !important;
+}
+
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.625rem 1rem;
+  background: var(--ot-accent);
+  color: var(--ot-accent-fg);
+  font-weight: 600;
+  border-radius: 0.5rem;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* Smooth split dual-theme welcome backdrop */
+@property --ot-split {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
+.ot-split-mask-right {
+  --ot-split: 50%;
+  --ot-split-half: 21%;
+  transition: --ot-split 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent calc(var(--ot-split) - var(--ot-split-half)),
+    rgba(0, 0, 0, 0.08) calc(var(--ot-split) - var(--ot-split-half) * 0.68),
+    rgba(0, 0, 0, 0.28) calc(var(--ot-split) - var(--ot-split-half) * 0.36),
+    rgba(0, 0, 0, 0.5) var(--ot-split),
+    rgba(0, 0, 0, 0.72) calc(var(--ot-split) + var(--ot-split-half) * 0.36),
+    rgba(0, 0, 0, 0.92) calc(var(--ot-split) + var(--ot-split-half) * 0.68),
+    #000 calc(var(--ot-split) + var(--ot-split-half))
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent calc(var(--ot-split) - var(--ot-split-half)),
+    rgba(0, 0, 0, 0.08) calc(var(--ot-split) - var(--ot-split-half) * 0.68),
+    rgba(0, 0, 0, 0.28) calc(var(--ot-split) - var(--ot-split-half) * 0.36),
+    rgba(0, 0, 0, 0.5) var(--ot-split),
+    rgba(0, 0, 0, 0.72) calc(var(--ot-split) + var(--ot-split-half) * 0.36),
+    rgba(0, 0, 0, 0.92) calc(var(--ot-split) + var(--ot-split-half) * 0.68),
+    #000 calc(var(--ot-split) + var(--ot-split-half))
+  );
+}
+
+.ot-split-pane {
+  position: absolute;
+  inset: 0;
+  background-color: var(--ot-bg);
+  overflow: hidden;
+}
+
+.ot-split-pane[data-motif="weave"]::before,
+.ot-split-pane[data-motif="deep-space"]::before,
+.ot-split-pane[data-motif="nebula"]::before,
+.ot-split-pane[data-motif="starfield"]::before,
+.ot-split-pane[data-motif="orbital-grid"]::before,
+.ot-split-pane[data-motif="eclipse"]::before,
+.ot-split-pane[data-motif="aurora"]::before,
+.ot-split-pane[data-motif="constellation"]::before,
+.ot-split-pane[data-motif="topography"]::before,
+.ot-split-pane[data-motif="horizon"]::before,
+.ot-split-pane[data-motif="grain"]::before,
+.ot-split-pane[data-motif="facets"]::before,
+.ot-split-pane[data-motif="halo"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ot-split-pane[data-motif="weave"]::before {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--ot-text) 4.5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ot-text) 4.5%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.ot-split-pane[data-motif="facets"]::before {
+  background-image:
+    linear-gradient(135deg, color-mix(in srgb, var(--ot-accent) 18%, transparent) 0%, transparent 52%),
+    linear-gradient(315deg, color-mix(in srgb, var(--ot-ready) 14%, transparent) 0%, transparent 48%);
+}
+
+.ot-split-pane[data-motif="halo"]::before {
+  background-image:
+    radial-gradient(circle at var(--ot-pane-anchor, 22%) 24%, color-mix(in srgb, var(--ot-accent) 26%, transparent), transparent 62%);
+}
+
+.ot-split-pane[data-motif="deep-space"]::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, color-mix(in srgb, var(--ot-text) 85%, transparent), transparent),
+    radial-gradient(1px 1px at 26% 62%, color-mix(in srgb, var(--ot-text) 70%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 41% 29%, color-mix(in srgb, var(--ot-text) 82%, transparent), transparent),
+    radial-gradient(1px 1px at 58% 74%, color-mix(in srgb, var(--ot-text) 65%, transparent), transparent),
+    radial-gradient(2px 2px at 73% 21%, color-mix(in srgb, var(--ot-accent) 90%, transparent), transparent),
+    radial-gradient(1px 1px at 84% 48%, color-mix(in srgb, var(--ot-text) 78%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 91% 83%, color-mix(in srgb, var(--ot-text) 72%, transparent), transparent),
+    radial-gradient(1px 1px at 34% 88%, color-mix(in srgb, var(--ot-ready) 65%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 66% 12%, color-mix(in srgb, var(--ot-text) 75%, transparent), transparent),
+    radial-gradient(ellipse 68% 54% at 74% 26%, color-mix(in srgb, var(--ot-accent) 22%, transparent), transparent 68%),
+    radial-gradient(ellipse 60% 48% at 18% 78%, color-mix(in srgb, var(--ot-ready) 18%, transparent), transparent 72%);
+}
+
+.ot-split-pane[data-motif="nebula"]::before {
+  background-image:
+    radial-gradient(ellipse 58% 36% at 24% 34%, color-mix(in srgb, var(--ot-accent) 34%, transparent), transparent 72%),
+    radial-gradient(ellipse 52% 38% at 76% 62%, color-mix(in srgb, var(--ot-ready) 26%, transparent), transparent 72%),
+    radial-gradient(ellipse 74% 28% at 50% 48%, color-mix(in srgb, var(--ot-hold) 18%, transparent), transparent 75%),
+    radial-gradient(1.5px 1.5px at 18% 22%, color-mix(in srgb, var(--ot-text) 70%, transparent), transparent),
+    radial-gradient(1px 1px at 64% 38%, color-mix(in srgb, var(--ot-text) 65%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 82% 24%, color-mix(in srgb, var(--ot-text) 68%, transparent), transparent);
+}
+
+.ot-split-pane[data-motif="starfield"]::before {
+  background-image:
+    linear-gradient(142deg, transparent 22%, color-mix(in srgb, var(--ot-text) 7%, transparent) 46%, color-mix(in srgb, var(--ot-accent) 14%, transparent) 52%, color-mix(in srgb, var(--ot-text) 6%, transparent) 58%, transparent 80%),
+    radial-gradient(1px 1px at 8% 12%, color-mix(in srgb, var(--ot-text) 85%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 22% 26%, color-mix(in srgb, var(--ot-text) 90%, transparent), transparent),
+    radial-gradient(1px 1px at 31% 33%, color-mix(in srgb, var(--ot-text) 70%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 44% 42%, color-mix(in srgb, var(--ot-accent) 85%, transparent), transparent),
+    radial-gradient(1px 1px at 51% 49%, color-mix(in srgb, var(--ot-text) 85%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 59% 55%, color-mix(in srgb, var(--ot-text) 78%, transparent), transparent),
+    radial-gradient(2px 2px at 69% 64%, color-mix(in srgb, var(--ot-text) 92%, transparent), transparent),
+    radial-gradient(1px 1px at 78% 72%, color-mix(in srgb, var(--ot-text) 72%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 88% 81%, color-mix(in srgb, var(--ot-accent) 75%, transparent), transparent);
+}
+
+.ot-split-pane[data-motif="orbital-grid"]::before {
+  background-image:
+    repeating-radial-gradient(
+      circle at var(--ot-pane-anchor, 25%) 44%,
+      transparent 0,
+      transparent 78px,
+      color-mix(in srgb, var(--ot-text) 8%, transparent) 79px,
+      transparent 80px
+    ),
+    radial-gradient(circle at var(--ot-pane-anchor, 25%) 44%, color-mix(in srgb, var(--ot-accent) 18%, transparent) 0%, transparent 48%);
+}
+
+.ot-split-pane[data-motif="eclipse"]::before {
+  background-image:
+    radial-gradient(circle at var(--ot-pane-anchor, 25%) 44%, color-mix(in srgb, var(--ot-bg) 96%, black) 0%, color-mix(in srgb, var(--ot-bg) 96%, black) 14%, transparent 15.5%),
+    radial-gradient(circle at var(--ot-pane-anchor, 25%) 44%, color-mix(in srgb, var(--ot-accent) 62%, transparent) 14.5%, color-mix(in srgb, var(--ot-accent) 26%, transparent) 20%, color-mix(in srgb, var(--ot-hold) 10%, transparent) 30%, transparent 52%);
+}
+
+.ot-split-pane[data-motif="aurora"]::before {
+  background-image:
+    linear-gradient(108deg, transparent 8%, color-mix(in srgb, var(--ot-ready) 24%, transparent) 28%, color-mix(in srgb, var(--ot-accent) 22%, transparent) 52%, transparent 74%),
+    linear-gradient(76deg, transparent 18%, color-mix(in srgb, var(--ot-accent) 18%, transparent) 44%, color-mix(in srgb, var(--ot-ready) 20%, transparent) 64%, transparent 86%),
+    radial-gradient(ellipse 90% 45% at var(--ot-pane-anchor, 30%) 8%, color-mix(in srgb, var(--ot-ready) 18%, transparent), transparent 72%);
+}
+
+.ot-split-pane[data-motif="constellation"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240'%3E%3Cg stroke='%23ffffff' stroke-opacity='0.14' stroke-width='0.8' fill='none'%3E%3Cpath d='M36 42 L108 68 L142 36 L204 78 L272 52 L322 92'/%3E%3Cpath d='M108 68 L128 148 L210 166 L272 52'/%3E%3Cpath d='M24 188 L128 148 M210 166 L296 198 L338 144'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.58'%3E%3Ccircle cx='36' cy='42' r='1.7'/%3E%3Ccircle cx='108' cy='68' r='2.2'/%3E%3Ccircle cx='142' cy='36' r='1.4'/%3E%3Ccircle cx='204' cy='78' r='1.9'/%3E%3Ccircle cx='272' cy='52' r='2.1'/%3E%3Ccircle cx='322' cy='92' r='1.5'/%3E%3Ccircle cx='128' cy='148' r='1.9'/%3E%3Ccircle cx='210' cy='166' r='2.2'/%3E%3Ccircle cx='24' cy='188' r='1.3'/%3E%3Ccircle cx='296' cy='198' r='1.7'/%3E%3Ccircle cx='338' cy='144' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 360px 240px;
+}
+
+.ot-split-pane[data-mode="light"][data-motif="constellation"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240'%3E%3Cg stroke='%23241418' stroke-opacity='0.18' stroke-width='0.9' fill='none'%3E%3Cpath d='M36 42 L108 68 L142 36 L204 78 L272 52 L322 92'/%3E%3Cpath d='M108 68 L128 148 L210 166 L272 52'/%3E%3Cpath d='M24 188 L128 148 M210 166 L296 198 L338 144'/%3E%3C/g%3E%3Cg fill='%23241418' fill-opacity='0.5'%3E%3Ccircle cx='36' cy='42' r='1.7'/%3E%3Ccircle cx='108' cy='68' r='2.2'/%3E%3Ccircle cx='142' cy='36' r='1.4'/%3E%3Ccircle cx='204' cy='78' r='1.9'/%3E%3Ccircle cx='272' cy='52' r='2.1'/%3E%3Ccircle cx='322' cy='92' r='1.5'/%3E%3Ccircle cx='128' cy='148' r='1.9'/%3E%3Ccircle cx='210' cy='166' r='2.2'/%3E%3Ccircle cx='24' cy='188' r='1.3'/%3E%3Ccircle cx='296' cy='198' r='1.7'/%3E%3Ccircle cx='338' cy='144' r='1.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.ot-split-pane[data-motif="topography"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.11' stroke-width='1'%3E%3Cpath d='M-20 80 C60 40, 120 120, 200 72 C260 36, 300 84, 340 60'/%3E%3Cpath d='M-20 116 C56 76, 124 156, 204 108 C264 72, 304 120, 340 96'/%3E%3Cpath d='M-20 154 C52 114, 128 192, 208 144 C268 108, 308 156, 340 132'/%3E%3Cpath d='M-20 194 C48 156, 132 230, 212 184 C272 148, 312 194, 340 172'/%3E%3Cpath d='M-20 238 C46 202, 136 270, 216 226 C276 192, 314 236, 340 216'/%3E%3Cpath d='M-20 282 C52 248, 136 308, 222 268 C278 242, 314 278, 340 262'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 420px 420px;
+}
+
+.ot-split-pane[data-mode="light"][data-motif="topography"]::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='none' stroke='%23241418' stroke-opacity='0.14' stroke-width='1'%3E%3Cpath d='M-20 80 C60 40, 120 120, 200 72 C260 36, 300 84, 340 60'/%3E%3Cpath d='M-20 116 C56 76, 124 156, 204 108 C264 72, 304 120, 340 96'/%3E%3Cpath d='M-20 154 C52 114, 128 192, 208 144 C268 108, 308 156, 340 132'/%3E%3Cpath d='M-20 194 C48 156, 132 230, 212 184 C272 148, 312 194, 340 172'/%3E%3Cpath d='M-20 238 C46 202, 136 270, 216 226 C276 192, 314 236, 340 216'/%3E%3Cpath d='M-20 282 C52 248, 136 308, 222 268 C278 242, 314 278, 340 262'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.ot-split-pane[data-motif="horizon"]::before {
+  background-image:
+    radial-gradient(ellipse 140% 78% at 50% 132%, color-mix(in srgb, var(--ot-bg) 96%, black) 0%, color-mix(in srgb, var(--ot-bg) 96%, black) 58%, transparent 59%),
+    radial-gradient(ellipse 140% 78% at 50% 132%, color-mix(in srgb, var(--ot-accent) 60%, transparent) 58%, color-mix(in srgb, var(--ot-ready) 22%, transparent) 62%, transparent 74%),
+    radial-gradient(1px 1px at 22% 24%, color-mix(in srgb, var(--ot-text) 72%, transparent), transparent),
+    radial-gradient(1.5px 1.5px at 74% 18%, color-mix(in srgb, var(--ot-text) 80%, transparent), transparent),
+    radial-gradient(1px 1px at 48% 12%, color-mix(in srgb, var(--ot-text) 62%, transparent), transparent);
+}
+
+.ot-split-pane[data-motif="grain"]::before {
+  background-image:
+    radial-gradient(ellipse 72% 62% at var(--ot-pane-anchor, 25%) 34%, color-mix(in srgb, var(--ot-accent) 18%, transparent), transparent 72%),
+    radial-gradient(color-mix(in srgb, var(--ot-text) 6%, transparent) 1px, transparent 0),
+    radial-gradient(color-mix(in srgb, var(--ot-text) 4%, transparent) 1px, transparent 0);
+  background-size: auto, 18px 18px, 13px 13px;
+  background-position: center, 0 0, 7px 9px;
+}
+
+.ot-split-seam-glow {
+  transition: left 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ot-split-mask-right,
+  .ot-split-seam-glow {
+    transition-duration: 0.01ms !important;
+  }
+}

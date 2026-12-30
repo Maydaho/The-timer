@@ -1,0 +1,248 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidHex(val) {
+      return val is string && val.size() == 7 && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidCustomColors(c) {
+      return c is map
+        && c.keys().hasAll(['bg', 'surface', 'surfaceMuted', 'border', 'text', 'textMuted', 'accent', 'accentFg', 'ready', 'hold', 'danger'])
+        && c.keys().hasOnly(['bg', 'surface', 'surfaceMuted', 'border', 'text', 'textMuted', 'accent', 'accentFg', 'ready', 'hold', 'danger'])
+        && isValidHex(c.bg)
+        && isValidHex(c.surface)
+        && isValidHex(c.surfaceMuted)
+        && isValidHex(c.border)
+        && isValidHex(c.text)
+        && isValidHex(c.textMuted)
+        && isValidHex(c.accent)
+        && isValidHex(c.accentFg)
+        && isValidHex(c.ready)
+        && isValidHex(c.hold)
+        && isValidHex(c.danger);
+    }
+
+    function isValidWidgets(w) {
+      return w is map
+        && w.keys().hasAll(['showScramble', 'showScramblePreview', 'showStatsRail', 'showSolveList', 'showGreeting', 'showShortcutHints', 'showGeometryArt'])
+        && w.keys().hasOnly(['showScramble', 'showScramblePreview', 'showStatsRail', 'showSolveList', 'showGreeting', 'showShortcutHints', 'showGeometryArt'])
+        && w.showScramble is bool
+        && w.showScramblePreview is bool
+        && w.showStatsRail is bool
+        && w.showSolveList is bool
+        && w.showGreeting is bool
+        && w.showShortcutHints is bool
+        && w.showGeometryArt is bool;
+    }
+
+    function isValidStatsPrefs(s) {
+      return s is map
+        && s.keys().hasAll(['visibleCards', 'cardOrder', 'defaultRange', 'distributionBins', 'showMedianLine', 'chartStyle', 'colorScheme', 'columns', 'heatmapWeeks', 'goalMs3x3', 'goalMsFto'])
+        && s.keys().hasOnly(['visibleCards', 'cardOrder', 'defaultRange', 'distributionBins', 'showMedianLine', 'chartStyle', 'colorScheme', 'columns', 'heatmapWeeks', 'goalMs3x3', 'goalMsFto'])
+        && s.visibleCards is map
+        && s.visibleCards.keys().hasAll(['best-ever', 'recent-solves', 'personal-bests', 'distribution', 'consistency', 'goal', 'practice', 'sub-x', 'time-of-day', 'solve-log'])
+        && s.visibleCards.keys().hasOnly(['best-ever', 'recent-solves', 'personal-bests', 'distribution', 'consistency', 'goal', 'practice', 'sub-x', 'time-of-day', 'solve-log'])
+        && s.visibleCards['best-ever'] is bool
+        && s.visibleCards['recent-solves'] is bool
+        && s.visibleCards['personal-bests'] is bool
+        && s.visibleCards.distribution is bool
+        && s.visibleCards.consistency is bool
+        && s.visibleCards.goal is bool
+        && s.visibleCards.practice is bool
+        && s.visibleCards['sub-x'] is bool
+        && s.visibleCards['time-of-day'] is bool
+        && s.visibleCards['solve-log'] is bool
+        && s.cardOrder is list
+        && s.cardOrder.size() >= 1 && s.cardOrder.size() <= 10
+        && s.cardOrder[0] is string
+        && s.cardOrder.hasOnly(['best-ever', 'recent-solves', 'personal-bests', 'distribution', 'consistency', 'goal', 'practice', 'sub-x', 'time-of-day', 'solve-log'])
+        && s.defaultRange in ['all', '7d', '30d', 'last-25', 'last-50', 'last-100']
+        && s.distributionBins in [0, 6, 10, 16, 24]
+        && s.showMedianLine is bool
+        && s.chartStyle in ['area', 'line', 'step']
+        && s.colorScheme in ['classic', 'theme', 'mono']
+        && s.columns in ['auto', 'single', 'double']
+        && s.heatmapWeeks in [0, 8, 12, 20]
+        && s.goalMs3x3 is number && s.goalMs3x3 >= 1000 && s.goalMs3x3 <= 600000
+        && s.goalMsFto is number && s.goalMsFto >= 1000 && s.goalMsFto <= 600000;
+    }
+
+    function isValidCubeSettings(cs) {
+      return cs is map
+        && cs.keys().hasAll([
+          'theme', 'customColors', 'mainCube', 'layoutMode', 'timerFont', 'uiFont',
+          'timerSizePx', 'timerWeight', 'timerTracking', 'scrambleSizePx', 'cornerRadiusPx',
+          'backgroundMotif', 'surfaceStyle', 'accentGlowStrength', 'panelOpacity',
+          'decimals', 'density', 'widgets', 'stats', 'inspectionEnabled',
+          'inspectionAudio', 'inspectionVoice', 'solveAudio', 'soundVolume', 'holdDelayMs',
+          'hideUiWhileTiming', 'reducedMotion'
+        ])
+        && cs.keys().hasOnly([
+          'theme', 'customColors', 'mainCube', 'layoutMode', 'timerFont', 'uiFont',
+          'timerSizePx', 'timerWeight', 'timerTracking', 'scrambleSizePx', 'cornerRadiusPx',
+          'backgroundMotif', 'surfaceStyle', 'accentGlowStrength', 'panelOpacity',
+          'decimals', 'density', 'widgets', 'stats', 'inspectionEnabled',
+          'inspectionAudio', 'inspectionVoice', 'solveAudio', 'soundVolume', 'holdDelayMs',
+          'hideUiWhileTiming', 'reducedMotion'
+        ])
+        && isBoundedString(cs.theme, 1, 24)
+        && isValidCustomColors(cs.customColors)
+        && isBoundedString(cs.mainCube, 1, 48)
+        && cs.layoutMode in ['standard', 'left-rail', 'focus', 'split', 'bottom-strip']
+        && isBoundedString(cs.timerFont, 1, 24)
+        && isBoundedString(cs.uiFont, 1, 24)
+        && cs.timerSizePx is number && cs.timerSizePx >= 44 && cs.timerSizePx <= 180
+        && cs.timerWeight in [400, 500, 600, 700]
+        && cs.timerTracking is number && cs.timerTracking >= -0.06 && cs.timerTracking <= 0.08
+        && cs.scrambleSizePx is number && cs.scrambleSizePx >= 14 && cs.scrambleSizePx <= 30
+        && cs.cornerRadiusPx is number && cs.cornerRadiusPx >= 0 && cs.cornerRadiusPx <= 24
+        && isBoundedString(cs.backgroundMotif, 1, 24)
+        && cs.surfaceStyle in ['hairline', 'elevated', 'borderless']
+        && cs.accentGlowStrength is number && cs.accentGlowStrength >= 0 && cs.accentGlowStrength <= 100
+        && cs.panelOpacity is number && cs.panelOpacity >= 35 && cs.panelOpacity <= 100
+        && cs.decimals in [2, 3]
+        && cs.density in ['comfortable', 'compact']
+        && isValidWidgets(cs.widgets)
+        && isValidStatsPrefs(cs.stats)
+        && cs.inspectionEnabled is bool
+        && cs.inspectionAudio is bool
+        && cs.inspectionVoice is bool
+        && cs.solveAudio is bool
+        && cs.soundVolume is number && cs.soundVolume >= 0 && cs.soundVolume <= 1
+        && cs.holdDelayMs in [0, 150, 300, 550]
+        && cs.hideUiWhileTiming is bool
+        && cs.reducedMotion is bool;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'email', 'displayName', 'cuberName', 'activeEvent', 'cubeSettings', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'displayName', 'cuberName', 'activeEvent', 'cubeSettings', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.email, 0, 254)
+        && isBoundedString(data.displayName, 0, 80)
+        && isBoundedString(data.cuberName, 0, 40)
+        && data.activeEvent in ['3x3', 'fto']
+        && data.cubeSettings is map
+        && data.cubeSettings.keys().hasAll(['fto', '3x3'])
+        && data.cubeSettings.keys().hasOnly(['fto', '3x3'])
+        && isValidCubeSettings(data.cubeSettings.fto)
+        && isValidCubeSettings(data.cubeSettings['3x3'])
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSolve(data, userId, solveId) {
+      return data.keys().hasAll(['ownerId', 'id', 'event', 'sessionId', 'rawMs', 'penalty', 'scramble', 'timestamp', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'id', 'event', 'sessionId', 'rawMs', 'penalty', 'scramble', 'timestamp', 'comment', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.id)
+        && data.id == solveId
+        && data.event in ['3x3', 'fto']
+        && isBoundedString(data.sessionId, 1, 64)
+        && data.sessionId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.rawMs is number && data.rawMs >= 10 && data.rawMs <= 86400000
+        && data.penalty in ['ok', '+2', 'dnf']
+        && isBoundedString(data.scramble, 0, 600)
+        && data.timestamp is number && data.timestamp >= 946684800000 && data.timestamp <= 4102444800000
+        && (!('comment' in data) || isBoundedString(data.comment, 0, 280))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'cuberName', 'activeEvent', 'cubeSettings', 'updatedAt']);
+
+      allow delete: if isVerifiedOwner(userId) && isValidId(userId);
+
+      match /solves/{solveId} {
+        allow get: if isValidId(userId) && isValidId(solveId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(solveId)
+          && isValidSolve(incoming(), userId, solveId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow update: if isVerifiedOwner(userId)
+          && isValidId(userId)
+          && isValidId(solveId)
+          && isValidSolve(incoming(), userId, solveId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().event == existing().event
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (incoming().diff(existing()).affectedKeys().hasOnly(['penalty', 'updatedAt'])) ||
+            (incoming().diff(existing()).affectedKeys().hasOnly(['comment', 'updatedAt'])) ||
+            (incoming().diff(existing()).affectedKeys().hasOnly(['penalty', 'comment', 'updatedAt']))
+          )
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && get(/databases/$(database)/documents/users/$(userId)).data.ownerId == request.auth.uid;
+
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(solveId);
+      }
+    }
+  }
+}
